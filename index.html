@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <!-- 优化手机视口适配 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>新春抓娃娃游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #D81F26 0%, #E67E22 50%, #F1C40F 100%);
+            overflow: hidden;
+            /* 手机端防止选中文字 */
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* 游戏容器自适应手机屏幕 */
+        #gameContainer {
+            position: relative;
+            width: 95vw; /* 占屏幕宽度95% */
+            height: 70vh; /* 占屏幕高度70% */
+            max-width: 450px; /* 保留最大宽度 */
+            max-height: 350px; /* 保留最大高度 */
+            background: linear-gradient(to bottom, #FFF9E6 0%, #FFE8B4 50%, #FFD070 100%);
+            border: 3px solid #D81F26;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        #ui {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            color: #D81F26;
+            font-size: 12px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        #welcomeScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(216, 31, 38, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #FFD700;
+            z-index: 150;
+            cursor: default;
+        }
+
+        #welcomeScreen h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 3px rgba(0, 0, 0, 0.8);
+            animation: shake 1s ease-in-out infinite alternate;
+        }
+
+        @keyframes shake {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.05); }
+        }
+
+        #welcomeScreen p {
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-align: center;
+            color: #FFF;
+        }
+
+        #enterGameBtn {
+            padding: 7.5px 20px;
+            font-size: 12px;
+            background: #FFD700;
+            color: #D81F26;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            font-weight: bold;
+            /* 手机触控按钮优化 */
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #enterGameBtn:hover {
+            background: #FFC107;
+            transform: scale(1.05);
+        }
+
+        #startScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(216, 31, 38, 0.9);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #FFF;
+            z-index: 100;
+            cursor: default;
+        }
+
+        #startScreen h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 3px rgba(0, 0, 0, 0.8);
+            color: #FFD700;
+        }
+
+        #startScreen p {
+            font-size: 11px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        #startButton {
+            padding: 7.5px 20px;
+            font-size: 12px;
+            background: #FFD700;
+            color: #D81F26;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            font-weight: bold;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #startButton:hover {
+            background: #FFC107;
+            transform: scale(1.05);
+        }
+
+        #gameOverScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(216, 31, 38, 0.9);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #FFF;
+            z-index: 100;
+            cursor: default;
+        }
+
+        #gameOverScreen h2 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #FFD700;
+        }
+
+        #finalScore {
+            font-size: 16px;
+            margin-bottom: 7.5px;
+        }
+
+        #viewLogBtn {
+            display: inline-block;
+            padding: 5px 15px;
+            font-size: 10px;
+            background: #FFD700;
+            color: #D81F26;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            text-decoration: none;
+            margin-bottom: 10px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #viewLogBtn:hover {
+            background: #FFC107;
+            transform: scale(1.05);
+        }
+
+        #restartButton {
+            padding: 7.5px 20px;
+            font-size: 12px;
+            background: #FFD700;
+            color: #D81F26;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #restartButton:hover {
+            background: #FFC107;
+            transform: scale(1.05);
+        }
+
+        .effect {
+            position: absolute;
+            font-size: 30px;
+            pointer-events: none;
+            z-index: 50;
+            animation: floatUp 1.2s ease-out forwards;
+            user-select: none;
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+            100% { opacity: 0; transform: translateY(-100px) scale(1.5) rotate(360deg); }
+        }
+
+        .score-popup {
+            position: absolute;
+            font-size: 15px;
+            font-weight: bold;
+            color: #FFD700;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+            pointer-events: none;
+            z-index: 60;
+            animation: scoreFloat 1s ease-out forwards;
+        }
+
+        @keyframes scoreFloat {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-50px) scale(1.3); }
+        }
+
+        #claw {
+            position: absolute;
+            font-size: 40px;
+            pointer-events: none;
+            z-index: 40;
+            transform-origin: center center;
+            transition: transform 0.1s ease-out;
+            user-select: none;
+        }
+
+        #claw.grabbing {
+            transform: scale(1.2);
+        }
+
+        #controlPanel {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 20;
+        }
+
+        .controlButton {
+            padding: 7.5px 15px;
+            font-size: 10px;
+            background: rgba(255, 255, 255, 0.8);
+            color: #D81F26;
+            border: 2px solid #D81F26;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            /* 手机触控按钮优化 */
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation; /* 禁用触控默认行为 */
+        }
+
+        .controlButton:hover {
+            background: #D81F26;
+            color: #FFD700;
+            transform: scale(1.05);
+        }
+
+        .controlButton:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas"></canvas>
+        <div id="ui">
+            <div>得分: <span id="score">0.00</span></div>
+            <div>时间: <span id="time">20.26</span>秒</div>
+            <div>最高分: <span id="highScore">0.00</span></div>
+        </div>
+        <div id="claw">🤚</div>
+        <div id="controlPanel">
+            <button class="controlButton" id="leftBtn">← 左移</button>
+            <button class="controlButton" id="grabBtn">🤚 抓取</button>
+            <button class="controlButton" id="rightBtn">右移 →</button>
+        </div>
+
+        <div id="welcomeScreen">
+            <h1>🧨 新春快乐 🧧</h1>
+            <p>欢迎来到春节特别版抓娃娃机！</p>
+            <p>抓取新春娃娃，赢取新年好运～</p>
+            <button id="enterGameBtn">进入游戏 🎮</button>
+        </div>
+
+        <div id="startScreen">
+            <h1>🎁 新春抓娃娃游戏 🎁</h1>
+            <p>使用左右按钮移动抓爪，点击抓取按钮抓取新春娃娃！</p>
+            <p>游戏时间：20.26秒 | 抓到娃娃随机获得0.10~0.80福分！</p>
+            <button id="startButton">开始游戏 🎉</button>
+        </div>
+
+        <div id="gameOverScreen">
+            <h2>游戏结束 🎊</h2>
+            <div id="finalScore">新春福分：0.00分</div>
+            <a href="logs.html" id="viewLogBtn">查看得分日志 📜</a>
+            <button id="restartButton">再来一局 🐲</button>
+        </div>
+    </div>
+
+    <script src="backgroundMusic.js"></script>
+    <script>
+        const gameState = {
+            gameRunning: false,
+            gamePaused: false,
+            gameOver: false
+        };
+
+        function getCurrentGameState() {
+            return gameState;
+        }
+
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const masterGain = audioContext.createGain();
+        masterGain.connect(audioContext.destination);
+        masterGain.gain.value = 0.5;
+
+        const backgroundMusicGain = audioContext.createGain();
+        backgroundMusicGain.connect(masterGain);
+        backgroundMusicGain.gain.value = 0.25;
+
+        const soundEffectGain = audioContext.createGain();
+        soundEffectGain.connect(masterGain);
+        soundEffectGain.gain.value = 0.5;
+
+        initBackgroundMusic(audioContext, backgroundMusicGain);
+        setGameStateGetter(getCurrentGameState);
+
+        function playSound(type) {
+            const currentTime = audioContext.currentTime;
+            let osc, gain;
+
+            switch(type) {
+                case 'grab':
+                    osc = audioContext.createOscillator();
+                    gain = audioContext.createGain();
+                    osc.connect(gain);
+                    gain.connect(soundEffectGain);
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(200, currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(150, currentTime + 0.3);
+                    gain.gain.setValueAtTime(0.3, currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, currentTime + 0.3);
+                    osc.start(currentTime);
+                    osc.stop(currentTime + 0.3);
+                    break;
+                case 'success':
+                    for (let i = 0; i < 4; i++) {
+                        const delay = i * 0.08;
+                        osc = audioContext.createOscillator();
+                        gain = audioContext.createGain();
+                        osc.connect(gain);
+                        gain.connect(soundEffectGain);
+                        osc.type = 'sine';
+                        osc.frequency.value = 400 + i * 200;
+                        gain.gain.setValueAtTime(0.25, currentTime + delay);
+                        gain.gain.exponentialRampToValueAtTime(0.01, currentTime + delay + 0.2);
+                        osc.start(currentTime + delay);
+                        osc.stop(currentTime + delay + 0.2);
+                    }
+                    break;
+                case 'fail':
+                    osc = audioContext.createOscillator();
+                    gain = audioContext.createGain();
+                    osc.connect(gain);
+                    gain.connect(soundEffectGain);
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(300, currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(150, currentTime + 0.3);
+                    gain.gain.setValueAtTime(0.2, currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, currentTime + 0.3);
+                    osc.start(currentTime);
+                    osc.stop(currentTime + 0.3);
+                    break;
+                case 'move':
+                    osc = audioContext.createOscillator();
+                    gain = audioContext.createGain();
+                    osc.connect(gain);
+                    gain.connect(soundEffectGain);
+                    osc.type = 'square';
+                    osc.frequency.value = 400;
+                    gain.gain.setValueAtTime(0.1, currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, currentTime + 0.05);
+                    osc.start(currentTime);
+                    osc.stop(currentTime + 0.05);
+                    break;
+            }
+        }
+
+        function createEffect(emoji, x, y) {
+            const effect = document.createElement('div');
+            effect.className = 'effect';
+            const springEmojis = ['🎉', '🎊', '🧧', '✨', '🐲', '🏮'];
+            effect.textContent = emoji || springEmojis[Math.floor(Math.random() * springEmojis.length)];
+            effect.style.left = x + 'px';
+            effect.style.top = y + 'px';
+            document.getElementById('gameContainer').appendChild(effect);
+            setTimeout(() => effect.remove(), 1200);
+        }
+
+        function createScorePopup(score, x, y) {
+            const popup = document.createElement('div');
+            popup.className = 'score-popup';
+            popup.textContent = '+' + score.toFixed(2) + ' 福分';
+            popup.style.left = x + 'px';
+            popup.style.top = y + 'px';
+            document.getElementById('gameContainer').appendChild(popup);
+            setTimeout(() => popup.remove(), 1000);
+        }
+
+        // 游戏核心变量
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const gameContainer = document.getElementById('gameContainer');
+        
+        // 初始化画布尺寸
+        function resizeCanvas() {
+            canvas.width = gameContainer.offsetWidth;
+            canvas.height = gameContainer.offsetHeight;
+            // 重新创建娃娃（适配新尺寸）
+            if (gameState.gameRunning) {
+                createToys();
+            }
+        }
+
+        // 初始化画布
+        resizeCanvas();
+        // 监听窗口大小变化（适配手机旋转）
+        window.addEventListener('resize', resizeCanvas);
+
+        const toys = [];
+        let score = 0.0;
+        let highScore = parseFloat(localStorage.getItem('clawMachineHighScore')) || 0.0;
+        const TOTAL_TIME = 20.26; 
+        let timeLeft = TOTAL_TIME;
+        let frameRequestId = null; 
+        let gameStartTime = 0;     
+        let clawX = canvas.width / 2;
+        let clawY = 25;
+        let clawSpeed = 2.5;
+        let isGrabbing = false;
+        let grabProgress = 0;
+        let grabbedToy = null;
+        let clawDirection = 0;
+
+        // 娃娃尺寸缩小一倍
+        const toyTypes = [
+            { emoji: '🧸', color: '#FFB6C1', size: 25 },
+            { emoji: '🐲', color: '#E74C3C', size: 30 },
+            { emoji: '🧧', color: '#D81F26', size: 27.5 },
+            { emoji: '🏮', color: '#F39C12', size: 26 },
+            { emoji: '🍊', color: '#E67E22', size: 25 },
+            { emoji: '🐰', color: '#FFE4E1', size: 24 },
+            { emoji: '🦄', color: '#DDA0DD', size: 30 },
+            { emoji: '🐼', color: '#F5F5DC', size: 25 },
+            { emoji: '🍡', color: '#FF6B9D', size: 29 },
+        ];
+
+        // 初始化最高分显示
+        document.getElementById('highScore').textContent = highScore.toFixed(2);
+
+        // 创建娃娃（间距同步缩小）
+        function createToys() {
+            toys.length = 0;
+            const rows = 3;
+            const cols = 4;
+            const spacingX = canvas.width / (cols + 1);
+            const spacingY = 40;
+            const startY = canvas.height - 75;
+            for (let row = 0; row < rows; row++) {
+                for (let col = 0; col < cols; col++) {
+                    const toyType = toyTypes[Math.floor(Math.random() * toyTypes.length)];
+                    toys.push({
+                        x: spacingX * (col + 1) + (Math.random() - 0.5) * 15,
+                        y: startY - row * spacingY + (Math.random() - 0.5) * 10,
+                        type: toyType,
+                        emoji: toyType.emoji,
+                        size: toyType.size,
+                        grabbed: false,
+                        collected: false
+                    });
+                }
+            }
+        }
+
+        // 绘制娃娃
+        function drawToys() {
+            toys.forEach(toy => {
+                if (toy.collected) return;
+                ctx.save();
+                ctx.font = `${toy.size}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                if (toy.grabbed) ctx.globalAlpha = 0.7;
+                ctx.fillText(toy.emoji, toy.x, toy.y);
+                ctx.restore();
+            });
+        }
+
+        // 绘制抓爪
+        function drawClaw() {
+            ctx.save();
+            ctx.font = '40px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const maxDropDistance = canvas.height - clawY - 50;
+            // 绘制抓爪连线
+            ctx.strokeStyle = '#D81F26';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(clawX, clawY);
+            ctx.lineTo(clawX, clawY + grabProgress * maxDropDistance);
+            ctx.stroke();
+            // 绘制抓爪图标
+            const clawYPos = clawY + grabProgress * maxDropDistance;
+            ctx.translate(clawX, clawYPos);
+            ctx.rotate(Math.PI);
+            if (isGrabbing) ctx.scale(1.2, 1.2);
+            ctx.fillText('🤚', 0, 0);
+            ctx.restore();
+        }
+
+        // 高精度计时更新
+        function updateTimer() {
+            if (!gameState.gameRunning || gameState.gameOver) return;
+            const elapsedTime = (Date.now() - gameStartTime) / 1000;
+            timeLeft = Math.max(0, TOTAL_TIME - elapsedTime);
+            document.getElementById('time').textContent = timeLeft.toFixed(2);
+            if (timeLeft <= 0) {
+                endGame();
+                return;
+            }
+            frameRequestId = requestAnimationFrame(updateTimer);
+        }
+
+        // 更新抓爪逻辑
+        function updateClaw() {
+            if (!gameState.gameRunning || gameState.gameOver) return;
+
+            // 抓爪左右移动
+            if (clawDirection !== 0 && !isGrabbing) {
+                clawX += clawDirection * clawSpeed;
+                clawX = Math.max(25, Math.min(canvas.width - 25, clawX)); 
+            }
+
+            // 抓爪下降抓取
+            if (isGrabbing) {
+                const maxDropDistance = canvas.height - clawY - 50;
+                grabProgress += 0.02;
+                grabProgress = Math.min(1, grabProgress); 
+                const currentClawY = clawY + grabProgress * maxDropDistance;
+
+                // 检测是否抓到娃娃
+                let hitToy = null;
+                let minY = Infinity;
+                toys.forEach(toy => {
+                    if (toy.collected || toy.grabbed) return;
+                    const dx = Math.abs(toy.x - clawX);
+                    const dy = Math.abs(toy.y - currentClawY);
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist <= toy.size * 1.2 && toy.y < minY) {
+                        minY = toy.y;
+                        hitToy = toy;
+                    }
+                });
+
+                // 抓到娃娃
+                if (hitToy && grabProgress >= 0.1) {
+                    hitToy.grabbed = true;
+                    grabbedToy = hitToy;
+                    playSound('success');
+                    createEffect(null, clawX, currentClawY);
+                    createEffect(null, clawX - 15, currentClawY);
+                    createEffect(null, clawX + 15, currentClawY);
+                    isGrabbing = false;
+                    claw.classList.remove('grabbing');
+                }
+                // 未抓到娃娃
+                else if (grabProgress >= 1) {
+                    playSound('fail');
+                    createEffect('😢', clawX, currentClawY);
+                    createEffect('💔', clawX, currentClawY - 15);
+                    isGrabbing = false;
+                    claw.classList.remove('grabbing');
+                }
+            }
+            // 抓爪上升
+            else if (grabProgress > 0) {
+                grabProgress -= 0.02;
+                if (grabbedToy) {
+                    const maxDropDistance = canvas.height - clawY - 50;
+                    grabbedToy.y = clawY + grabProgress * maxDropDistance - 25;
+                }
+                // 上升到顶部，完成收集
+                if (grabProgress <= 0) {
+                    grabProgress = 0;
+                    if (grabbedToy) {
+                        const randomScore = Math.round((Math.random() * 0.7 + 0.1) * 100) / 100;
+                        score += randomScore;
+                        document.getElementById('score').textContent = score.toFixed(2);
+                        createScorePopup(randomScore, clawX, clawY);
+                        grabbedToy.collected = true;
+                        grabbedToy = null;
+                        if (toys.every(toy => toy.collected)) createToys();
+                    }
+                    isGrabbing = false;
+                }
+            }
+        }
+
+        // 触发抓取
+        function grab() {
+            if (isGrabbing || !gameState.gameRunning || gameState.gameOver) return;
+            isGrabbing = true;
+            grabProgress = 0;
+            grabbedToy = null;
+            playSound('grab');
+            claw.classList.add('grabbing');
+        }
+
+        // 游戏主循环
+        function gameLoop() {
+            if (!gameState.gameRunning || gameState.gameOver) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            // 绘制背景装饰点
+            ctx.fillStyle = 'rgba(216, 31, 38, 0.2)';
+            for (let i = 0; i < 20; i++) {
+                ctx.beginPath();
+                ctx.arc((i * 25) % canvas.width, (i * 15) % canvas.height, 4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            drawToys();
+            updateClaw();
+            drawClaw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // 结束游戏
+        function endGame() {
+            gameState.gameRunning = false;
+            gameState.gameOver = true;
+            cancelAnimationFrame(frameRequestId);
+            stopBackgroundMusic();
+            if (isGrabbing || grabProgress > 0) {
+                isGrabbing = false;
+                grabProgress = 0;
+                if (grabbedToy) grabbedToy.grabbed = false;
+            }
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('clawMachineHighScore', highScore.toFixed(2));
+                document.getElementById('highScore').textContent = highScore.toFixed(2);
+            }
+            recordScoreLog(score);
+            document.getElementById('finalScore').textContent = `新春福分：${score.toFixed(2)}分`;
+            document.getElementById('gameOverScreen').style.display = 'flex';
+            if (score > 0) {
+                createEffect('🧧', canvas.width / 2, canvas.height / 2);
+                createEffect('🐲', canvas.width / 2 - 25, canvas.height / 2);
+                createEffect('🏮', canvas.width / 2 + 25, canvas.height / 2);
+            }
+        }
+
+        // 记录得分日志
+        function recordScoreLog(score) {
+            const logItem = {
+                score: score.toFixed(2),
+                time: new Date().toLocaleString('zh-CN', {
+                    year: 'numeric', month: '2-digit', day: '2-digit',
+                    hour: '2-digit', minute: '2-digit', second: '2-digit'
+                }),
+                date: new Date().getTime()
+            };
+            let scoreLogs = JSON.parse(localStorage.getItem('springClawScoreLogs')) || [];
+            scoreLogs.unshift(logItem);
+            if (scoreLogs.length > 10) scoreLogs = scoreLogs.slice(0, 10);
+            localStorage.setItem('springClawScoreLogs', JSON.stringify(scoreLogs));
+        }
+
+        // 按钮事件绑定（兼容鼠标+触控）
+        document.getElementById('enterGameBtn').addEventListener('click', () => {
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('startScreen').style.display = 'flex';
+        });
+        // 为进入游戏按钮添加触控事件
+        document.getElementById('enterGameBtn').addEventListener('touchstart', (e) => {
+            e.preventDefault(); // 阻止默认行为（如滚动）
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('startScreen').style.display = 'flex';
+        });
+
+        document.getElementById('startButton').addEventListener('click', () => {
+            document.getElementById('startScreen').style.display = 'none';
+            gameState.gameRunning = true;
+            gameState.gameOver = false;
+            score = 0.0;
+            timeLeft = TOTAL_TIME;
+            clawX = canvas.width / 2;
+            clawDirection = 0;
+            grabbedToy = null;
+            isGrabbing = false;
+            grabProgress = 0;
+            document.getElementById('score').textContent = score.toFixed(2);
+            document.getElementById('time').textContent = timeLeft.toFixed(2);
+            createToys();
+            startBackgroundMusic();
+            gameStartTime = Date.now();
+            frameRequestId = requestAnimationFrame(updateTimer);
+            gameLoop();
+        });
+        // 为开始游戏按钮添加触控事件
+        document.getElementById('startButton').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            document.getElementById('startScreen').style.display = 'none';
+            gameState.gameRunning = true;
+            gameState.gameOver = false;
+            score = 0.0;
+            timeLeft = TOTAL_TIME;
+            clawX = canvas.width / 2;
+            clawDirection = 0;
+            grabbedToy = null;
+            isGrabbing = false;
+            grabProgress = 0;
+            document.getElementById('score').textContent = score.toFixed(2);
+            document.getElementById('time').textContent = timeLeft.toFixed(2);
+            createToys();
+            startBackgroundMusic();
+            gameStartTime = Date.now();
+            frameRequestId = requestAnimationFrame(updateTimer);
+            gameLoop();
+        });
+
+        document.getElementById('restartButton').addEventListener('click', () => {
+            document.getElementById('gameOverScreen').style.display = 'none';
+            document.getElementById('startButton').click();
+        });
+        // 为重新开始按钮添加触控事件
+        document.getElementById('restartButton').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            document.getElementById('gameOverScreen').style.display = 'none';
+            document.getElementById('startButton').click();
+        });
+
+        // 抓爪移动按钮（兼容鼠标+触控）
+        const leftBtn = document.getElementById('leftBtn');
+        const rightBtn = document.getElementById('rightBtn');
+        const grabBtn = document.getElementById('grabBtn');
+
+        // 左移按钮
+        leftBtn.addEventListener('mousedown', () => {
+            clawDirection = -1;
+            playSound('move');
+        });
+        leftBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            clawDirection = -1;
+            playSound('move');
+        });
+        leftBtn.addEventListener('mouseup', () => clawDirection = 0);
+        leftBtn.addEventListener('touchend', () => clawDirection = 0);
+        leftBtn.addEventListener('mouseleave', () => clawDirection = 0);
+        leftBtn.addEventListener('touchcancel', () => clawDirection = 0);
+
+        // 右移按钮
+        rightBtn.addEventListener('mousedown', () => {
+            clawDirection = 1;
+            playSound('move');
+        });
+        rightBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            clawDirection = 1;
+            playSound('move');
+        });
+        rightBtn.addEventListener('mouseup', () => clawDirection = 0);
+        rightBtn.addEventListener('touchend', () => clawDirection = 0);
+        rightBtn.addEventListener('mouseleave', () => clawDirection = 0);
+        rightBtn.addEventListener('touchcancel', () => clawDirection = 0);
+
+        // 抓取按钮
+        grabBtn.addEventListener('click', grab);
+        grabBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            grab();
+        });
+
+        // 键盘控制（保留，供桌面端使用）
+        document.addEventListener('keydown', (e) => {
+            if (!gameState.gameRunning || gameState.gameOver) return;
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+                clawDirection = -1;
+                playSound('move');
+            } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                clawDirection = 1;
+                playSound('move');
+            } else if (e.key === ' ' || e.key === 'Enter') {
+                e.preventDefault();
+                grab();
+            }
+        });
+        document.addEventListener('keyup', (e) => {
+            if (['ArrowLeft', 'a', 'A', 'ArrowRight', 'd', 'D'].includes(e.key)) {
+                clawDirection = 0;
+            }
+        });
+
+        // 阻止页面触控滚动
+        document.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+        }, { passive: false });
+
+        // 初始化游戏
+        createToys();
+        gameLoop();
+    </script>
+</body>
+</html>

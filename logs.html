@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <!-- 优化手机视口 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>新春抓娃娃 - 得分日志</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", 微软雅黑, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #D81F26 0%, #E67E22 50%, #F1C40F 100%);
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #fff;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .log-container {
+            width: 100%;
+            max-width: 300px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #FFD700;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            margin-top: 25px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #D81F26;
+            font-size: 18px;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 2px rgba(255, 215, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        h1 span {
+            font-size: 20px;
+        }
+
+        .log-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px dashed #D81F26;
+        }
+
+        .log-header p {
+            color: #D81F26;
+            font-size: 9px;
+            font-weight: bold;
+        }
+
+        #clearLogBtn {
+            padding: 4px 10px;
+            background: #D81F26;
+            color: #FFD700;
+            border: none;
+            border-radius: 4px;
+            font-size: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #clearLogBtn:hover {
+            background: #c01720;
+            transform: scale(1.05);
+        }
+
+        #logList {
+            list-style: none;
+            max-height: 200px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        #logList li {
+            padding: 6px 7.5px;
+            background: rgba(216, 31, 38, 0.1);
+            border-radius: 4px;
+            margin-bottom: 5px;
+            color: #D81F26;
+            font-size: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 2px solid #FFD700;
+        }
+
+        #logList li .score {
+            font-weight: bold;
+            color: #E67E22;
+            font-size: 9px;
+        }
+
+        .empty-log {
+            text-align: center;
+            color: #999;
+            font-size: 9px;
+            padding: 25px 0;
+        }
+
+        #backToGame {
+            margin-top: 15px;
+            padding: 6px 15px;
+            background: #FFD700;
+            color: #D81F26;
+            border: none;
+            border-radius: 4px;
+            font-size: 9px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #backToGame:hover {
+            background: #FFC107;
+            transform: scale(1.05);
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #FFD700;
+            border-radius: 2px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(216, 31, 38, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="log-container">
+        <h1><span>📜</span> 新春抓娃娃 - 得分日志</h1>
+        <div class="log-header">
+            <p>历史福分记录（最多保留10条）</p>
+            <button id="clearLogBtn">清空日志 🗑️</button>
+        </div>
+        <ul id="logList"></ul>
+    </div>
+    <a href="index.html" id="backToGame">返回游戏 🎮</a>
+
+    <script>
+        function renderScoreLogs() {
+            const logList = document.getElementById('logList');
+            const scoreLogs = JSON.parse(localStorage.getItem('springClawScoreLogs')) || [];
+            
+            if (scoreLogs.length === 0) {
+                logList.innerHTML = '<li class="empty-log">暂无得分记录，快去游戏抓取福分吧！🧧</li>';
+                return;
+            }
+
+            logList.innerHTML = '';
+            scoreLogs.forEach((log, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <span>第${index + 1}次 | ${log.time}</span>
+                    <span class="score">${log.score} 福分</span>
+                `;
+                logList.appendChild(li);
+            });
+        }
+
+        function clearScoreLogs() {
+            if (confirm('确定要清空所有得分日志吗？🧨（清空后不可恢复）')) {
+                localStorage.removeItem('springClawScoreLogs');
+                renderScoreLogs();
+                alert('日志清空成功！🎉');
+            }
+        }
+
+        // 兼容点击和触控
+        document.getElementById('clearLogBtn').addEventListener('click', clearScoreLogs);
+        document.getElementById('clearLogBtn').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            clearScoreLogs();
+        });
+        
+        // 阻止页面滚动
+        document.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+        
+        window.onload = renderScoreLogs;
+    </script>
+</body>
+</html>
